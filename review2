@@ -1,0 +1,115 @@
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { AppProvider, useApp } from "./contexts/AppContext";
+import { Navbar } from "./components/Navbar";
+import { Home } from "./components/Home";
+import { Login } from "./components/auth/Login";
+import { Register } from "./components/auth/Register";
+import { SearchProfessionals } from "./components/SearchProfessionals";
+import { ProfessionalDetail } from "./components/ProfessionalDetail";
+import { UserDashboard } from "./components/user/UserDashboard";
+import { ProfessionalDashboard } from "./components/professional/ProfessionalDashboard";
+import { AdminDashboard } from "./components/admin/AdminDashboard";
+import { SupportDashboard } from "./components/support/SupportDashboard";
+import { CreateTicket } from "./components/support/CreateTicket";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { Toaster } from "./components/ui/sonner";
+
+function AppRoutes() {
+  const { currentUser } = useApp();
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route
+          path="/login"
+          element={
+            !currentUser ? <Login /> : <Navigate to="/" />
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            !currentUser ? <Register /> : <Navigate to="/" />
+          }
+        />
+        <Route
+          path="/search"
+          element={<SearchProfessionals />}
+        />
+        <Route
+          path="/professional/:id"
+          element={<ProfessionalDetail />}
+        />
+
+        {/* User Routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={["user"]}>
+              <UserDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Professional Routes */}
+        <Route
+          path="/professional"
+          element={
+            <ProtectedRoute allowedRoles={["professional"]}>
+              <ProfessionalDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin Routes */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Support Routes */}
+        <Route
+          path="/support"
+          element={
+            <ProtectedRoute allowedRoles={["support"]}>
+              <SupportDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/support/new"
+          element={
+            <ProtectedRoute>
+              <CreateTicket />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Catch all */}
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+      <Toaster />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Router>
+      <AppProvider>
+        <AppRoutes />
+      </AppProvider>
+    </Router>
+  );
+}
